@@ -5,7 +5,7 @@ phase: Phase 6 — The Rise of LLMs
 recap_summary: Explained the concept of multimodal AI, highlighting how models integrate
   and process multiple types of data such as text, images, and audio, and discussed
   their structure, applications, and challenges compared to unimodal (text-only) models.
-status: pending_review
+status: published
 title: 'Day 51: Multimodal LLMs: Vision, Audio, and Beyond'
 topic_title: 'Multimodal LLMs: Vision, Audio, and Beyond'
 ---
