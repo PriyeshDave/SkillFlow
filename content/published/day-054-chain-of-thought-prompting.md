@@ -5,7 +5,7 @@ phase: Phase 7 — Prompt Engineering
 recap_summary: Explained the concept of Chain-of-Thought (CoT) prompting, highlighting
   how it encourages language models to show step-by-step reasoning for improved accuracy
   and transparency, and compared it to direct-answer prompting with practical examples.
-status: pending_review
+status: published
 title: 'Day 54: Chain-of-Thought Prompting'
 topic_title: Chain-of-Thought Prompting
 ---
