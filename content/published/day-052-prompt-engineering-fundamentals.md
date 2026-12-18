@@ -5,7 +5,7 @@ phase: Phase 7 — Prompt Engineering
 recap_summary: Explained the fundamentals of prompt engineering, including key prompt
   components, practical techniques for controlling LLM outputs, and common limitations
   and sensitivities of prompting.
-status: pending_review
+status: published
 title: 'Day 52: Prompt Engineering Fundamentals'
 topic_title: Prompt Engineering Fundamentals
 ---
