@@ -5,7 +5,7 @@ phase: Phase 7 — Prompt Engineering
 recap_summary: Explained the concepts of zero-shot and few-shot prompting in language
   models, comparing their use cases, strengths, and practical differences for text
   classification tasks.
-status: pending_review
+status: published
 title: 'Day 53: Zero-Shot vs. Few-Shot Prompting'
 topic_title: Zero-Shot vs. Few-Shot Prompting
 ---
