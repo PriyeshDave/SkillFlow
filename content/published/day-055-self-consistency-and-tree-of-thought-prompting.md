@@ -5,7 +5,7 @@ phase: Phase 7 — Prompt Engineering
 recap_summary: Explained prompt engineering for large language models, focusing on
   techniques to improve reliability and reasoning such as single prompts, self-consistency,
   and Tree-of-Thought prompting.
-status: pending_review
+status: published
 title: 'Day 55: Self-Consistency and Tree-of-Thought Prompting'
 topic_title: Self-Consistency and Tree-of-Thought Prompting
 ---
