@@ -5,7 +5,7 @@ phase: Phase 7 — Prompt Engineering
 recap_summary: Explained the ReAct prompting technique, which alternates structured
   reasoning and tool-based actions to guide language models through multi-step tasks
   transparently and reliably.
-status: pending_review
+status: published
 title: 'Day 56: ReAct Prompting: Reasoning + Acting'
 topic_title: 'ReAct Prompting: Reasoning + Acting'
 ---
