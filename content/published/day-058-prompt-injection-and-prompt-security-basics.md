@@ -5,7 +5,7 @@ phase: Phase 7 — Prompt Engineering
 recap_summary: Explained prompt injection as a security vulnerability in LLMs, demonstrated
   how malicious user input can override system instructions, and outlined basic prompt
   security strategies.
-status: pending_review
+status: published
 title: 'Day 58: Prompt Injection and Prompt Security Basics'
 topic_title: Prompt Injection and Prompt Security Basics
 ---
