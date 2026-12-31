@@ -6,7 +6,7 @@ recap_summary: Explained the difference between freeform and structured output i
   language models, introduced JSON formatting for structured data extraction, covered
   best practices for structured output prompting, and demonstrated how function calling
   enables more reliable, machine-usable results.
-status: pending_review
+status: published
 title: 'Day 59: Structured Output Prompting (JSON Mode, Function Calling)'
 topic_title: Structured Output Prompting (JSON Mode, Function Calling)
 ---

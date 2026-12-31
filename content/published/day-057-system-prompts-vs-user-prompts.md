@@ -5,7 +5,7 @@ phase: Phase 7 — Prompt Engineering
 recap_summary: Explained the distinction between system prompts and user prompts in
   AI language models, detailing their roles, examples, and importance for shaping
   AI behavior in various applications.
-status: pending_review
+status: published
 title: 'Day 57: System Prompts vs. User Prompts'
 topic_title: System Prompts vs. User Prompts
 ---
