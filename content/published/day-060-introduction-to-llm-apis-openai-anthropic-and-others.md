@@ -5,7 +5,7 @@ phase: Phase 8 — Working With LLM APIs
 recap_summary: Explained the concept of LLM APIs, the reasons for using hosted APIs,
   how typical API calls work, main providers in the space, common parameters, and
   important security and cost considerations when connecting apps to LLM APIs.
-status: pending_review
+status: published
 title: 'Day 60: Introduction to LLM APIs (OpenAI, Anthropic, and Others)'
 topic_title: Introduction to LLM APIs (OpenAI, Anthropic, and Others)
 ---
