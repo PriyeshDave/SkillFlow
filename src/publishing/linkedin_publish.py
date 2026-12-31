@@ -32,7 +32,39 @@ import os
 import requests
 
 LINKEDIN_POSTS_API = "https://api.linkedin.com/rest/posts"
+LINKEDIN_USERINFO_API = "https://api.linkedin.com/v2/userinfo"
 LINKEDIN_VERSION = "202601"  # LinkedIn API version header (YYYYMM), bump periodically
+
+
+def check_linkedin_token() -> None:
+    """
+    Raises if LinkedIn won't accept the access token. Posts nothing. Call it
+    before publishing anywhere else, so an expired token can't leave a lesson
+    live on dev.to but missing from LinkedIn.
+    """
+    access_token = os.environ.get("LINKEDIN_ACCESS_TOKEN")
+    if not access_token or not os.environ.get("LINKEDIN_PERSON_URN"):
+        raise RuntimeError("LINKEDIN_ACCESS_TOKEN and LINKEDIN_PERSON_URN must be set.")
+
+    resp = requests.get(
+        LINKEDIN_USERINFO_API,
+        headers={"Authorization": f"Bearer {access_token}"},
+        timeout=15,
+    )
+    if resp.status_code == 401:
+        raise RuntimeError(
+            f"LinkedIn rejected the access token: {resp.text}\n"
+            "Nothing was published. Tokens last 60 days. Run "
+            "`python -m src.publishing.linkedin_oauth_helper` for a new one, update "
+            "the LINKEDIN_ACCESS_TOKEN secret, then re-run this job."
+        )
+    if resp.status_code == 403:
+        # Accepted, but lacks the openid/profile scopes this endpoint needs.
+        # It may still be allowed to post, so don't block on it.
+        print("[linkedin] Token accepted, but it can't read the profile. Continuing.")
+        return
+    resp.raise_for_status()
+    print("[linkedin] Access token is valid.")
 
 
 def publish_to_linkedin(
@@ -71,6 +103,11 @@ def publish_to_linkedin(
     }
 
     resp = requests.post(LINKEDIN_POSTS_API, headers=headers, json=payload, timeout=30)
+
+    if resp.status_code == 422 and "duplicate" in resp.text.lower():
+        # An earlier run already posted this exact text, so treat it as done.
+        print(f"[linkedin] Already posted, not posting again: {resp.text}")
+        return {"post_id": "", "status_code": resp.status_code}
 
     if not resp.ok:
         print(f"[linkedin] Request failed ({resp.status_code}): {resp.text}")

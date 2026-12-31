@@ -1,7 +1,11 @@
 """
-Runs the publish sequence for one approved lesson: moves it from
-content/drafts/ to content/published/, then publishes to dev.to and
-LinkedIn.
+Runs the publish sequence for one approved lesson: checks the LinkedIn
+token, publishes to dev.to and LinkedIn, then moves the file from
+content/drafts/ to content/published/.
+
+Safe to re-run after a failure: the token check happens before anything is
+posted, a lesson already live on dev.to is reused rather than posted again,
+and the file only moves once both platforms have the lesson.
 
 Usage:
     python -m src.publishing.publish_all content/drafts/day-001-example.md
@@ -16,7 +20,7 @@ import frontmatter
 
 from src.publishing.devto_publish import publish_to_devto
 from src.publishing.linkedin_copy import generate_linkedin_copy
-from src.publishing.linkedin_publish import publish_to_linkedin
+from src.publishing.linkedin_publish import check_linkedin_token, publish_to_linkedin
 from src.utils.settings import get_roadmap, get_settings
 from src.utils.storage import REPO_ROOT, get_previous_post_summary
 
@@ -40,15 +44,17 @@ def move_to_published(draft_path: str) -> Path:
 
 
 def publish_all(draft_path: str, dry_run: bool = False) -> None:
-    published_path = move_to_published(draft_path)
-    with open(published_path) as f:
+    with open(draft_path) as f:
         post = frontmatter.load(f)
 
     if dry_run:
-        print(f"[publish_all] DRY RUN — would publish {published_path} to dev.to + LinkedIn.")
+        print(f"[publish_all] DRY RUN — would publish {draft_path} to dev.to + LinkedIn.")
         return
 
-    devto_result = publish_to_devto(str(published_path))
+    # Must stay first: an expired token should stop the run before dev.to.
+    check_linkedin_token()
+
+    devto_result = publish_to_devto(draft_path)
     devto_url = devto_result.get("url", "")
 
     settings = get_settings()
@@ -80,6 +86,8 @@ def publish_all(draft_path: str, dry_run: bool = False) -> None:
         title=post.get("title"),
         description=f"Day {day_number} of {total_days} -- {series_name}",
     )
+
+    move_to_published(draft_path)
 
     print(f"[publish_all] Done. Live at: {devto_url}")
 

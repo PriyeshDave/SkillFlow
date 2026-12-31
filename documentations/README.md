@@ -93,6 +93,17 @@ python -m src.generation.pipeline
 python -m src.publishing.publish_all content/drafts/day-001-example.md
 ```
 
+## If publishing fails
+
+Fix the cause, then use **Re-run all jobs** on the failed run. This is safe:
+the LinkedIn token is checked before anything is posted, a lesson already on
+dev.to is not posted again, and each run only publishes the lesson from its
+own PR.
+
+LinkedIn tokens last 60 days. When one expires, run
+`python -m src.publishing.linkedin_oauth_helper`, update the
+`LINKEDIN_ACCESS_TOKEN` secret, and re-run the job.
+
 ## How continuity works
 
 Each lesson's frontmatter stores a `recap_summary` field. The next day's

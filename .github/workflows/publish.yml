@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
 
 jobs:
   publish:
@@ -16,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -24,30 +26,55 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Find the merged draft file
+      - name: Find this PR's draft file
         id: find_draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          FILE=$(ls -t content/drafts/*.md 2>/dev/null | head -n 1)
-          if [ -z "$FILE" ]; then
-            echo "No .md file found in content/drafts/ -- nothing to publish."
-          else
-            echo "Found draft: $FILE"
+          # Only look at files from the PR that was merged. Other lessons can
+          # be sitting in content/drafts/ and must not be published here.
+          FILES=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" \
+            --jq '.[] | select(.status != "removed") | .filename | select(test("^content/drafts/[^/]+[.]md$"))')
+          COUNT=$(printf '%s' "$FILES" | grep -c . || true)
+
+          if [ "$COUNT" -ne 1 ]; then
+            echo "::error::Expected exactly 1 lesson in PR #$PR_NUMBER, found $COUNT. Nothing was published."
+            printf '%s\n' "$FILES"
+            exit 1
           fi
-          echo "file=$FILE" >> "$GITHUB_OUTPUT"
+
+          if [ -f "$FILES" ]; then
+            echo "Found draft: $FILES"
+            echo "file=$FILES" >> "$GITHUB_OUTPUT"
+          elif [ -f "content/published/$(basename "$FILES")" ]; then
+            echo "::notice::$FILES is already published. Nothing to do."
+          else
+            echo "::error::$FILES is not in content/drafts/ or content/published/ on main."
+            exit 1
+          fi
 
       - name: Publish to dev.to and LinkedIn
         if: steps.find_draft.outputs.file != ''
-        run: python -m src.publishing.publish_all "${{ steps.find_draft.outputs.file }}"
+        run: python -m src.publishing.publish_all "$DRAFT_FILE"
         env:
+          DRAFT_FILE: ${{ steps.find_draft.outputs.file }}
           DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 
       - name: Commit moved file (drafts -> published)
+        if: steps.find_draft.outputs.file != ''
         run: |
           git config user.name "roadmap-automation-bot"
           git config user.email "actions@users.noreply.github.com"
           git add content/
-          git commit -m "Publish: move approved lesson to content/published/" || echo "Nothing to commit"
-          git push origin main
+          git commit -m "Publish: move approved lesson to content/published/"
+          # main may have moved on if another lesson was published meanwhile.
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main && git push origin main && exit 0
+            sleep $((attempt * 3))
+          done
+          echo "::error::Published, but could not push the moved file to main."
+          exit 1
