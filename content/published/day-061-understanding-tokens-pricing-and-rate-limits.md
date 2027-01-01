@@ -5,7 +5,7 @@ phase: Phase 8 — Working With LLM APIs
 recap_summary: Explained how large language models process text as tokens, how tokenization
   differs from word separation, and how token counts impact API usage, pricing, and
   rate limits. Provided a code example to show how to count tokens in practice.
-status: pending_review
+status: published
 title: 'Day 61: Understanding Tokens, Pricing, and Rate Limits'
 topic_title: Understanding Tokens, Pricing, and Rate Limits
 ---
